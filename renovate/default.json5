@@ -1,0 +1,51 @@
+{
+  // The rules every EmpoweredHouse repository that runs Renovate shares (eh-os D-165). A
+  // repository extends this file by the commit of a release of it, with the release's tag in a
+  // comment: `github>EmpoweredHouse/.github//renovate/default.json5#<commit>`. It adds its own
+  // managers, paths and pull request text. A change here reaches a repository only when that
+  // repository moves to the new commit, so it is reviewed as a change to all of them.
+  // Renovate runs in each repository's own workflow, under a GitHub App installed on that
+  // repository alone; the workflow forces `automerge: false`, which no preset can override.
+  // This file extends only Renovate's own presets: one extended by a branch or a tag could change
+  // what a commit of this file means.
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    // The Dependency Dashboard, the usual managers and grouping, semantic versions.
+    "config:recommended",
+    // Actions stay pinned by commit, with the version in a comment.
+    "helpers:pinGitHubActionDigests",
+  ],
+  // Renovate proposes a release of another publisher's package only 3 days after it was
+  // published, so that most compromised releases are retired or yanked first.
+  minimumReleaseAge: "3 days",
+  // A registry that gives no release date cannot be aged: ghcr.io gives none, Docker Hub does.
+  // Renovate proposes such a release at once and logs a warning, rather than hold it for ever. The
+  // delay does not guard these releases, for example Renovate's and Trivy's images on ghcr.io: the
+  // person who merges the pull request checks them, with the repository's own checks.
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  labels: ["dependencies"],
+  // No `schedule`: each repository's workflow cron sets when Renovate runs.
+  // Each repository sets `prHeader` (what the pull request belongs to, and its changelog line)
+  // and `prFooter` (its `## Review` section), which its own checks read.
+  packageRules: [
+    {
+      // An image, a Go module or a git dependency that EmpoweredHouse publishes moves at once: the
+      // delay guards against another publisher's release, not against ours. GitHub ties these
+      // names to the organization.
+      matchPackageNames: [
+        "/^ghcr\\.io\\/empoweredhouse\\//i",
+        "/^github\\.com\\/empoweredhouse\\//i",
+        "/^https:\\/\\/github\\.com\\/empoweredhouse\\//i",
+      ],
+      minimumReleaseAge: "0 days",
+    },
+    {
+      // An action or a reusable workflow of EmpoweredHouse's repositories moves at once too. The
+      // name `empoweredhouse/…` is the organization's on GitHub alone: on Docker Hub, for one,
+      // anybody could take it.
+      matchDatasources: ["github-tags", "github-releases", "github-digest"],
+      matchPackageNames: ["/^empoweredhouse\\//i"],
+      minimumReleaseAge: "0 days",
+    },
+  ],
+}
