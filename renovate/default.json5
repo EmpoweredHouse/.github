@@ -21,7 +21,7 @@
   // A registry that gives no release date cannot be aged: ghcr.io gives none, Docker Hub does.
   // Renovate proposes such a release at once and logs a warning, rather than hold it for ever. The
   // delay does not guard these releases, for example Renovate's and Trivy's images on ghcr.io: the
-  // person who merges the pull request is the only check.
+  // person who merges the pull request checks them, with the repository's own checks.
   minimumReleaseAgeBehaviour: "timestamp-optional",
   labels: ["dependencies"],
   // No `schedule`: each repository's workflow cron sets when Renovate runs.
@@ -29,17 +29,21 @@
   // and `prFooter` (its `## Review` section), which its own checks read.
   packageRules: [
     {
-      // An image or a Go module that EmpoweredHouse publishes moves at once: the delay guards
-      // against another publisher's release, not against ours. GitHub ties both names to the
-      // organisation.
-      matchPackageNames: ["/^ghcr\\.io\\/empoweredhouse\\//i", "/^github\\.com\\/empoweredhouse\\//i"],
+      // An image, a Go module or a git dependency that EmpoweredHouse publishes moves at once: the
+      // delay guards against another publisher's release, not against ours. GitHub ties these
+      // names to the organization.
+      matchPackageNames: [
+        "/^ghcr\\.io\\/empoweredhouse\\//i",
+        "/^github\\.com\\/empoweredhouse\\//i",
+        "/^https:\\/\\/github\\.com\\/empoweredhouse\\//i",
+      ],
       minimumReleaseAge: "0 days",
     },
     {
-      // An action, a reusable workflow or a git dependency of EmpoweredHouse's repositories
-      // moves at once too. The name `empoweredhouse/…` is the organisation's only on GitHub: on
-      // Docker Hub, for one, anybody could take it.
-      matchDatasources: ["github-tags", "github-releases", "github-digest", "git-tags", "git-refs"],
+      // An action or a reusable workflow of EmpoweredHouse's repositories moves at once too. The
+      // name `empoweredhouse/…` is the organization's on GitHub alone: on Docker Hub, for one,
+      // anybody could take it.
+      matchDatasources: ["github-tags", "github-releases", "github-digest"],
       matchPackageNames: ["/^empoweredhouse\\//i"],
       minimumReleaseAge: "0 days",
     },
