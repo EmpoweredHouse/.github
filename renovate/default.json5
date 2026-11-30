@@ -1,0 +1,33 @@
+{
+  // The rules every EmpoweredHouse repository that runs Renovate shares (eh-os D-165). A
+  // repository extends this file by a tag, `github>EmpoweredHouse/.github//renovate/default.json5#renovate-vX.Y.Z`,
+  // and adds its own managers, paths and pull request text. A change here reaches every such
+  // repository once it moves to the new tag, so it is reviewed as a change to all of them.
+  // Renovate runs in each repository's own workflow, under a GitHub App installed on that
+  // repository alone; the workflow forces `automerge: false`, which no preset can override.
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    // The Dependency Dashboard, the usual managers and grouping, semantic versions.
+    "config:recommended",
+    // Actions stay pinned by commit, with the version in a comment.
+    "helpers:pinGitHubActionDigests",
+  ],
+  // Renovate proposes a release of another publisher's package only 3 days after it was
+  // published, so that most compromised releases are retired or yanked first.
+  minimumReleaseAge: "3 days",
+  // A registry that gives no release date (ghcr.io, for one) cannot be aged. Its updates are
+  // proposed at once, with a warning on the Dependency Dashboard, rather than held for ever.
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  labels: ["dependencies"],
+  // No `schedule`: each repository's workflow cron sets when Renovate runs.
+  // Each repository sets `prHeader` (what the pull request belongs to, and its changelog line)
+  // and `prFooter` (its `## Review` section), which its own checks read.
+  packageRules: [
+    {
+      // What EmpoweredHouse publishes itself, an image or a repository, moves at once: the
+      // release delay guards against another publisher's release, not against ours.
+      matchPackageNames: ["/^(ghcr\\.io\\/)?empoweredhouse\\//i", "/^github\\.com\\/empoweredhouse\\//i"],
+      minimumReleaseAge: null,
+    },
+  ],
+}
