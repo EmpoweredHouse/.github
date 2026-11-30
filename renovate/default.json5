@@ -23,6 +23,16 @@
   // delay does not guard these releases, for example Renovate's and Trivy's images on ghcr.io: the
   // person who merges the pull request checks them, with the repository's own checks.
   minimumReleaseAgeBehaviour: "timestamp-optional",
+  // A security fix waits as other releases do. Renovate proposes a fix for an alert in a pull
+  // request of its own, and by default with no delay. Once a repository turns on the Mix manager,
+  // `mix` runs the code of the proposed release in the job that holds the repository's write
+  // token, before any person sees it (eh-os D-165). Renovate forces these settings over every
+  // package rule and accepts them only at the top level, so the delay holds for every manager's
+  // fixes and for EmpoweredHouse's own releases too, and a fix published more than 3 days ago is
+  // proposed at once.
+  vulnerabilityAlerts: {
+    minimumReleaseAge: "3 days",
+  },
   labels: ["dependencies"],
   // No `schedule`: each repository's workflow cron sets when Renovate runs.
   // Each repository sets `prHeader` (what the pull request belongs to, and its changelog line)

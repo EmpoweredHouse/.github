@@ -17,6 +17,7 @@ The preset sets these rules:
 - Renovate's recommended configuration, with the Dependency Dashboard.
 - Actions pinned by commit.
 - Renovate proposes another publisher's release 3 days after it was published.
+- Renovate proposes a security fix 3 days after it was published too, whoever published it.
 - Renovate proposes at once a release that has no date, such as an image on ghcr.io, and logs a
   warning. The delay does not guard such a release: the person who merges the pull request checks
   it.
